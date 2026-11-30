@@ -1,0 +1,245 @@
+/* =========================================================
+   NAVBAR STYLES (Navbar.css)
+   Clean, modern, and responsive navigation header.
+   ========================================================= */
+
+.navbar-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Announcement Banner */
+.top-banner {
+  background: linear-gradient(90deg, #111827 0%, #1f2937 100%);
+  color: #f3f4f6;
+  text-align: center;
+  font-size: 0.825rem;
+  padding: 0.45rem 1rem;
+  letter-spacing: 0.3px;
+}
+
+.top-banner strong {
+  color: #fb7185;
+}
+
+/* Main Nav container */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  gap: 1.5rem;
+}
+
+/* Logo styling */
+.navbar-brand .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--dark-color);
+  letter-spacing: -0.5px;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+}
+
+.logo-highlight {
+  color: var(--primary-color);
+}
+
+/* Search Bar */
+.navbar-search {
+  flex: 1;
+  max-width: 420px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-search input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.4rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  border: 1px solid var(--border-color);
+  border-radius: 50px;
+  outline: none;
+  background-color: #f3f4f6;
+  transition: var(--transition);
+}
+
+.navbar-search input:focus {
+  border-color: var(--primary-color);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 62, 108, 0.15);
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.85rem;
+  font-size: 0.9rem;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Navigation Links */
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.nav-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-main);
+  transition: var(--transition);
+  position: relative;
+}
+
+.nav-links a:hover {
+  color: var(--primary-color);
+}
+
+/* Action buttons */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.action-btn {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-main);
+  padding: 0.25rem 0.5rem;
+  position: relative;
+}
+
+.action-icon {
+  font-size: 1.25rem;
+}
+
+.action-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.action-btn:hover .action-label {
+  color: var(--primary-color);
+}
+
+/* Cart badge counter */
+.cart-btn {
+  position: relative;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -2px;
+  right: 6px;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 0.3s ease-out;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.6); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.login-btn {
+  background-color: var(--dark-color);
+  color: #ffffff;
+  padding: 0.55rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.login-btn:hover {
+  background-color: #000000;
+}
+
+/* Mobile Hamburger button (hidden on desktop) */
+.hamburger-btn {
+  display: none;
+  background: transparent;
+  font-size: 1.5rem;
+  color: var(--dark-color);
+  padding: 0.25rem 0.5rem;
+}
+
+/* Responsive Breakpoints for Navbar */
+@media (max-width: 992px) {
+  .navbar-search {
+    display: none; /* Hide search input on tablet/mobile to keep header uncluttered */
+  }
+}
+
+@media (max-width: 768px) {
+  .hamburger-btn {
+    display: block;
+  }
+
+  .action-label {
+    display: none; /* Hide button text labels on small phones, show icons */
+  }
+
+  .login-btn {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  /* Slide-down mobile navigation drawer */
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--card-bg);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem;
+    gap: 1.2rem;
+    box-shadow: var(--shadow-md);
+    border-top: 1px solid var(--border-color);
+    display: none;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-links li {
+    width: 100%;
+  }
+
+  .nav-links a {
+    display: block;
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 0.5rem 0;
+  }
+}

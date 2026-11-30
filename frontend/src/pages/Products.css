@@ -1,0 +1,447 @@
+/* =========================================================
+   PRODUCTS PAGE STYLES (Products.css)
+   Clean, modern product catalog with Stage 3 Filter Controls.
+   ========================================================= */
+
+.products-page {
+  padding: 3rem 0 5rem;
+  background-color: var(--light-bg);
+  min-height: 85vh;
+}
+
+/* Header Section */
+.products-header {
+  text-align: center;
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.products-page-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--dark-color);
+  margin-top: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.products-page-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   STAGE 3: FILTER TOOLBAR
+   ========================================================= */
+.filter-toolbar {
+  background-color: #ffffff;
+  padding: 1.5rem 1.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Toolbar Top Row: Search + Sort */
+.toolbar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Search Box */
+.search-box-wrapper {
+  flex: 1;
+  min-width: 280px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box-icon {
+  position: absolute;
+  left: 1rem;
+  font-size: 1rem;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.search-box-input {
+  width: 100%;
+  padding: 0.75rem 2.5rem 0.75rem 2.75rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #f9fafb;
+  color: var(--text-main);
+  outline: none;
+  transition: var(--transition);
+}
+
+.search-box-input:focus {
+  border-color: var(--primary-color);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 62, 108, 0.12);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.search-clear-btn:hover {
+  background-color: #e5e7eb;
+  color: var(--dark-color);
+}
+
+/* Sorting Dropdown */
+.sort-box-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sort-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sort-select {
+  padding: 0.7rem 1.25rem 0.7rem 0.85rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--dark-color);
+  font-weight: 500;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #ffffff;
+  outline: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.sort-select:focus {
+  border-color: var(--dark-color);
+}
+
+/* Toolbar Bottom Row: Categories + Price + Clear */
+.toolbar-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 1rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.filter-group-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Category Pills */
+.category-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.category-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.category-pill-btn {
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main);
+  background-color: #f3f4f6;
+  border: 1px solid transparent;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.category-pill-btn:hover {
+  background-color: #e5e7eb;
+}
+
+.category-pill-btn.active {
+  background-color: var(--dark-color);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Price Range Inputs */
+.price-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.price-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.price-input {
+  width: 78px;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.88rem;
+  font-family: inherit;
+  border: 1.5px solid var(--border-color);
+  border-radius: 6px;
+  background-color: #ffffff;
+  outline: none;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.price-input:focus {
+  border-color: var(--primary-color);
+}
+
+.price-dash {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Clear Filters Button */
+.clear-filters-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  background-color: rgba(255, 62, 108, 0.08);
+  border: 1px solid rgba(255, 62, 108, 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-left: auto;
+}
+
+.clear-filters-btn:hover {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.clear-icon {
+  font-size: 1rem;
+}
+
+/* Price Validation Warning */
+.price-validation-warning {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  padding: 0.55rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  border: 1px solid #fecaca;
+}
+
+/* =========================================================
+   RESULTS INFO BAR
+   ========================================================= */
+.results-info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.results-count {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.results-count strong {
+  color: var(--dark-color);
+}
+
+.active-filters-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: #ffffff;
+  color: var(--dark-color);
+  border: 1px solid var(--border-color);
+  padding: 0.3rem 0.65rem;
+  border-radius: 50px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.filter-chip button {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0 0.15rem;
+  line-height: 1;
+}
+
+.filter-chip button:hover {
+  color: var(--primary-color);
+}
+
+/* =========================================================
+   PRODUCT LISTING GRID
+   ========================================================= */
+.products-listing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+}
+
+/* Empty State Card */
+.no-products-found-card {
+  background-color: #ffffff;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  padding: 4rem 2rem;
+  text-align: center;
+  max-width: 580px;
+  margin: 2rem auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.empty-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dark-color);
+  margin-bottom: 0.65rem;
+}
+
+.empty-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.75rem;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1024px) {
+  .products-listing-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .toolbar-bottom-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .clear-filters-btn {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .products-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .products-page-title {
+    font-size: 1.75rem;
+  }
+
+  .products-listing-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .toolbar-top-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .sort-box-wrapper {
+    justify-content: space-between;
+  }
+
+  .sort-select {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-toolbar {
+    padding: 1.25rem 1rem;
+  }
+
+  .products-listing-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .category-pills {
+    width: 100%;
+  }
+
+  .category-pill-btn {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .price-filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

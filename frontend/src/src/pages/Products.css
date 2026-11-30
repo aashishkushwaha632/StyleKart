@@ -1,0 +1,90 @@
+/* =========================================================
+   PRODUCTS PAGE STYLES (Products.css)
+   Clean, modern product catalog layout adhering to StyleKart.
+   ========================================================= */
+
+.products-page {
+  padding: 3rem 0 5rem;
+  background-color: var(--light-bg);
+  min-height: 80vh;
+}
+
+/* Header Section */
+.products-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.products-page-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--dark-color);
+  margin-top: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.products-page-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  max-width: 650px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.6;
+}
+
+.products-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-count {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  background-color: #ffffff;
+  padding: 0.4rem 1rem;
+  border-radius: 50px;
+  border: 1px solid var(--border-color);
+}
+
+.product-count strong {
+  color: var(--dark-color);
+}
+
+/* Product Listing Grid */
+.products-listing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+}
+
+/* Responsive Grid Breakpoints */
+@media (max-width: 1024px) {
+  .products-listing-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .products-header {
+    margin-bottom: 2rem;
+  }
+
+  .products-page-title {
+    font-size: 1.75rem;
+  }
+
+  .products-listing-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .products-listing-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
