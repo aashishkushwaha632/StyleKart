@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
 import './ProductCard.css';
 
 /**
@@ -16,6 +18,11 @@ import './ProductCard.css';
 function ProductCard({ product, onAddToCart }) {
   // Local state for interactive button feedback
   const [isAdded, setIsAdded] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const navigate = useNavigate();
+
+  const wishlisted = isAuthenticated && isInWishlist(product.id);
 
   // Calculate discount percentage
   const discountPercent = Math.round(
@@ -33,6 +40,16 @@ function ProductCard({ product, onAddToCart }) {
     setTimeout(() => {
       setIsAdded(false);
     }, 1500);
+  };
+
+  const handleWishlistToggle = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    toggleWishlist(product.id);
   };
 
   return (
@@ -57,6 +74,17 @@ function ProductCard({ product, onAddToCart }) {
 
         {/* Discount badge */}
         <span className="product-discount">-{discountPercent}%</span>
+
+        {/* Wishlist Heart Toggle */}
+        <button
+          type="button"
+          className={`wishlist-heart-btn ${wishlisted ? 'wishlisted' : ''}`}
+          onClick={handleWishlistToggle}
+          title={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+          aria-label={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+        >
+          {wishlisted ? '❤️' : '🤍'}
+        </button>
       </Link>
 
       {/* Product Information */}

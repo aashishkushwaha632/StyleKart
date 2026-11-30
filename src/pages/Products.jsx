@@ -1,46 +1,94 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import { productsAPI } from '../services/api';
 import './Products.css';
 
 /**
  * Products Page (src/pages/Products.jsx)
- * -------------------------------------
- * Stage 3 Implementation:
- *  - Real-time case-insensitive name search with quick-clear button.
- *  - Category filter pills (All Products, Men, Women, Shoes, Accessories).
- *  - Price range inputs (Min and Max) with validation.
- *  - Sorting dropdown (Default, Price: Low to High, Price: High to Low).
- *  - "Clear Filters" button to reset all controls at once.
- *  - Results counter and responsive empty-state card when no products match.
+ * ----------------------------------------
+ * NOW CONNECTED TO BACKEND API:
+ *   GET /api/products?search=&category=&minPrice=&maxPrice=&sort=
  *
- * Props:
- *  - products: Array of sample fashion products from src/data/products.js.
- *  - onAddToCart: Function to register cart additions (UI state).
+ * Preserves all existing:
+ *  - Search, category filter, price range, sort controls
+ *  - ProductCard design and layout
+ *  - Responsive grid
+ *  - Empty state card
+ *
+ * NEW:
+ *  - Loads products from MongoDB via backend
+ *  - Loading skeleton while fetching
+ *  - API error state with retry button
+ *  - No hardcoded product data shown as real data
  */
-function Products({ products, onAddToCart }) {
-  // 1. Search Query State
-  const [searchQuery, setSearchQuery] = useState('');
+function Products({ onAddToCart }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'all';
 
-  // 2. Category Filter State ('all', 'Men', 'Women', 'Shoes', 'Accessories')
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  // ─── API state ──────────────────────────────────────────────────────────
+  const [products,  setProducts]  = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError,  setApiError]  = useState('');
 
-  // 3. Price Filter States (Min & Max)
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
+  // ─── Filter / Search / Sort state ───────────────────────────────────────
+  const [searchQuery,       setSearchQuery]       = useState('');
+  const [selectedCategory,  setSelectedCategory]  = useState(initialCategory);
+  const [minPrice,          setMinPrice]          = useState('');
+  const [maxPrice,          setMaxPrice]          = useState('');
+  const [sortBy,            setSortBy]            = useState('default');
 
-  // 4. Sorting State ('default', 'low-to-high', 'high-to-low')
-  const [sortBy, setSortBy] = useState('default');
+  // Sync category state if URL query parameter changes (e.g. from Categories section)
+  useEffect(() => {
+    const urlCategory = searchParams.get('category') || 'all';
+    setSelectedCategory(urlCategory);
+  }, [searchParams]);
 
-  // Defined Category Options according to Stage 3 specifications
   const categoryOptions = [
     { label: 'All Products', value: 'all' },
-    { label: 'Men', value: 'Men' },
-    { label: 'Women', value: 'Women' },
-    { label: 'Shoes', value: 'Shoes' },
-    { label: 'Accessories', value: 'Accessories' }
+    { label: 'Men',          value: 'Men' },
+    { label: 'Women',        value: 'Women' },
+    { label: 'Shoes',        value: 'Shoes' },
+    { label: 'Accessories',  value: 'Accessories' },
   ];
 
-  // Helper to check if any non-default filter is currently active
+  // ─── Fetch products from backend ─────────────────────────────────────────
+  const fetchProducts = useCallback(async () => {
+    setIsLoading(true);
+    setApiError('');
+    try {
+      const params = {};
+      if (searchQuery.trim())              params.search    = searchQuery.trim();
+      if (selectedCategory !== 'all')      params.category  = selectedCategory;
+      if (minPrice !== '')                 params.minPrice  = minPrice;
+      if (maxPrice !== '')                 params.maxPrice  = maxPrice;
+      if (sortBy === 'low-to-high')        params.sort      = 'low-to-high';
+      else if (sortBy === 'high-to-low')   params.sort      = 'high-to-low';
+
+      const response = await productsAPI.getAll(params);
+      // Backend sends: { success, message, data: [...products], meta: { count } }
+      const data = response.data?.data;
+      setProducts(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setApiError(
+        err.message === 'Network Error'
+          ? 'Cannot reach the server. Make sure the backend is running on port 5000.'
+          : err.response?.data?.message || 'Failed to load products. Please try again.'
+      );
+      setProducts([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [searchQuery, selectedCategory, minPrice, maxPrice, sortBy]);
+
+  // Fetch on mount and whenever filter/sort state changes
+  useEffect(() => {
+    // Debounce search to avoid firing on every keystroke
+    const timer = setTimeout(fetchProducts, searchQuery ? 400 : 0);
+    return () => clearTimeout(timer);
+  }, [fetchProducts, searchQuery]);
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────
   const isFiltered =
     searchQuery.trim() !== '' ||
     selectedCategory !== 'all' ||
@@ -48,86 +96,26 @@ function Products({ products, onAddToCart }) {
     maxPrice !== '' ||
     sortBy !== 'default';
 
-  // Handler to reset all search, filter, and sorting states
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
     setMinPrice('');
     setMaxPrice('');
     setSortBy('default');
+    if (searchParams.has('category')) {
+      setSearchParams({});
+    }
   };
 
-  /**
-   * Combined Filter & Sort Pipeline
-   * -------------------------------
-   * Uses React's `useMemo` so that filtering and sorting only re-compute
-   * when one of the dependencies (products, search, category, price, sort) changes.
-   */
-  const filteredProducts = useMemo(() => {
-    // Step 1: Filter the products
-    const filtered = products.filter((product) => {
-      // A. Search by Name (case-insensitive, partial matching)
-      if (searchQuery.trim() !== '') {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesName = product.name.toLowerCase().includes(query);
-        if (!matchesName) {
-          return false;
-        }
-      }
-
-      // B. Filter by Category
-      if (selectedCategory !== 'all') {
-        const productCat = product.category.toLowerCase();
-        const selected = selectedCategory.toLowerCase();
-
-        // Match against existing categories in products.js:
-        // "Men's Wear", "Women's Wear", "Footwear", "Accessories"
-        const matchesCategory =
-          productCat === selected ||
-          (selected === 'men' && productCat.includes('men') && !productCat.includes('women')) ||
-          (selected === 'women' && productCat.includes('women')) ||
-          (selected === 'shoes' && (productCat.includes('footwear') || productCat.includes('shoes'))) ||
-          (selected === 'accessories' && productCat.includes('accessories'));
-
-        if (!matchesCategory) {
-          return false;
-        }
-      }
-
-      // C. Filter by Price Range
-      const min = parseFloat(minPrice);
-      const max = parseFloat(maxPrice);
-
-      // Validate and apply Min Price
-      if (!isNaN(min) && min >= 0) {
-        if (product.price < min) {
-          return false;
-        }
-      }
-
-      // Validate and apply Max Price
-      if (!isNaN(max) && max >= 0) {
-        if (product.price > max) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-
-    // Step 2: Sort the filtered products (without mutating original array)
-    const sorted = [...filtered];
-
-    if (sortBy === 'low-to-high') {
-      sorted.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'high-to-low') {
-      sorted.sort((a, b) => b.price - a.price);
+  const handleCategoryChange = (catValue) => {
+    setSelectedCategory(catValue);
+    if (catValue === 'all') {
+      if (searchParams.has('category')) setSearchParams({});
+    } else {
+      setSearchParams({ category: catValue });
     }
+  };
 
-    return sorted;
-  }, [products, searchQuery, selectedCategory, minPrice, maxPrice, sortBy]);
-
-  // Validation warning if minPrice > maxPrice
   const isInvalidPriceRange =
     minPrice !== '' &&
     maxPrice !== '' &&
@@ -135,6 +123,53 @@ function Products({ products, onAddToCart }) {
     !isNaN(parseFloat(minPrice)) &&
     !isNaN(parseFloat(maxPrice));
 
+  // ─── Loading Skeleton ─────────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="products-page">
+        <div className="container">
+          <div className="products-header">
+            <span className="section-tag">StyleKart Catalog</span>
+            <h1 className="products-page-title">Explore All Products</h1>
+          </div>
+          <div className="products-listing-grid">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="product-card-skeleton" style={{
+                background: '#f3f4f6',
+                borderRadius: 'var(--radius)',
+                height: '360px',
+                animation: 'pulse 1.5s ease-in-out infinite',
+              }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── API Error State ──────────────────────────────────────────────────────
+  if (apiError) {
+    return (
+      <div className="products-page">
+        <div className="container">
+          <div className="no-products-found-card" style={{ padding: '3rem 2rem' }}>
+            <span className="empty-icon">⚠️</span>
+            <h3 className="empty-title">Could Not Load Products</h3>
+            <p className="empty-desc">{apiError}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={fetchProducts}
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="products-page">
       <div className="container">
@@ -147,13 +182,11 @@ function Products({ products, onAddToCart }) {
           </p>
         </div>
 
-        {/* =========================================================
-            STAGE 3: SEARCH, FILTER, AND SORT TOOLBAR
-            ========================================================= */}
+        {/* Filter Toolbar */}
         <div className="filter-toolbar">
-          {/* Top Row: Search Input & Sort Dropdown */}
+          {/* Top Row: Search + Sort */}
           <div className="toolbar-top-row">
-            {/* A. Search Bar */}
+            {/* Search */}
             <div className="search-box-wrapper">
               <span className="search-box-icon">🔍</span>
               <input
@@ -177,11 +210,9 @@ function Products({ products, onAddToCart }) {
               )}
             </div>
 
-            {/* D. Sorting Dropdown */}
+            {/* Sort */}
             <div className="sort-box-wrapper">
-              <label htmlFor="sort-select" className="sort-label">
-                Sort by:
-              </label>
+              <label htmlFor="sort-select" className="sort-label">Sort by:</label>
               <select
                 id="sort-select"
                 className="sort-select"
@@ -195,9 +226,9 @@ function Products({ products, onAddToCart }) {
             </div>
           </div>
 
-          {/* Middle Row: Category Pills & Price Inputs */}
+          {/* Bottom Row: Category Pills + Price */}
           <div className="toolbar-bottom-row">
-            {/* B. Category Filter Tabs */}
+            {/* Category Pills */}
             <div className="category-filter-group">
               <span className="filter-group-label">Category:</span>
               <div className="category-pills">
@@ -206,7 +237,7 @@ function Products({ products, onAddToCart }) {
                     key={cat.value}
                     type="button"
                     className={`category-pill-btn ${selectedCategory === cat.value ? 'active' : ''}`}
-                    onClick={() => setSelectedCategory(cat.value)}
+                    onClick={() => handleCategoryChange(cat.value)}
                   >
                     {cat.label}
                   </button>
@@ -214,7 +245,7 @@ function Products({ products, onAddToCart }) {
               </div>
             </div>
 
-            {/* C. Price Range Inputs */}
+            {/* Price Range */}
             <div className="price-filter-group">
               <span className="filter-group-label">Price ($):</span>
               <div className="price-inputs">
@@ -240,7 +271,7 @@ function Products({ products, onAddToCart }) {
               </div>
             </div>
 
-            {/* E. Clear Filters Button */}
+            {/* Clear Filters */}
             {isFiltered && (
               <button
                 type="button"
@@ -253,7 +284,7 @@ function Products({ products, onAddToCart }) {
             )}
           </div>
 
-          {/* Price Range Validation Warning (if applicable) */}
+          {/* Price validation warning */}
           {isInvalidPriceRange && (
             <div className="price-validation-warning" role="alert">
               ⚠️ Minimum price (${minPrice}) is higher than Maximum price (${maxPrice}). Please adjust the values.
@@ -261,13 +292,14 @@ function Products({ products, onAddToCart }) {
           )}
         </div>
 
-        {/* F. Results Information Bar */}
+        {/* Results Info Bar */}
         <div className="results-info-bar">
           <span className="results-count">
-            Showing <strong>{filteredProducts.length}</strong> of {products.length} products
+            Showing <strong>{products.length}</strong> products
+            {isFiltered ? ' matching your filters' : ''}
           </span>
 
-          {/* Active Filter Badges */}
+          {/* Active Filter Chips */}
           {isFiltered && (
             <div className="active-filters-chips">
               {searchQuery && (
@@ -305,9 +337,9 @@ function Products({ products, onAddToCart }) {
         </div>
 
         {/* Product Grid or Empty State */}
-        {filteredProducts.length > 0 ? (
+        {products.length > 0 ? (
           <div className="products-listing-grid">
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
@@ -316,7 +348,6 @@ function Products({ products, onAddToCart }) {
             ))}
           </div>
         ) : (
-          /* Empty State View */
           <div className="no-products-found-card">
             <span className="empty-icon">🔍</span>
             <h3 className="empty-title">No Products Found</h3>

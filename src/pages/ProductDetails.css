@@ -288,13 +288,17 @@
   border-color: #111827;
 }
 
-/* Add to Cart Button */
+/* Add to Cart & Wishlist Buttons */
 .details-actions {
   margin: 1.5rem 0 2rem;
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
 }
 
 .detail-add-btn {
-  width: 100%;
+  flex: 1.4;
+  min-width: 190px;
   padding: 1rem 2rem;
   background-color: var(--primary-color);
   color: #ffffff;
@@ -302,6 +306,31 @@
   font-weight: 600;
   border-radius: 10px;
   box-shadow: 0 4px 14px rgba(255, 62, 108, 0.35);
+}
+
+.detail-wishlist-btn {
+  flex: 1;
+  min-width: 170px;
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  color: var(--dark-color);
+  border: 1.5px solid var(--border-color);
+  font-size: 0.98rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.detail-wishlist-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.detail-wishlist-btn.wishlisted {
+  background-color: #fff0f3;
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 .detail-add-btn:hover {

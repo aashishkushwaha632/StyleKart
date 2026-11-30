@@ -4,30 +4,26 @@ import Categories from '../components/Categories';
 import FeaturedProducts from '../components/FeaturedProducts';
 
 /**
- * Home Page Component (src/pages/Home.jsx)
- * ----------------------------------------
- * Purpose: Preserves the Stage 1 Homepage layout exactly as designed.
- * Renders the Hero banner, Men's & Women's category cards, and the
- * Featured Products section.
+ * Home Page (src/pages/Home.jsx)
+ * --------------------------------
+ * PHASE 1: No longer receives `products` as a static prop.
+ * FeaturedProducts and Categories now fetch their own data
+ * from the backend API directly.
  *
  * Props:
- *  - products: Array of sample products.
- *  - onAddToCart: Function to handle adding items to cart.
+ *  - onAddToCart: Passed down to FeaturedProducts → ProductCard
  */
-function Home({ products, onAddToCart }) {
+function Home({ onAddToCart }) {
   return (
     <>
       {/* 1. Hero Section */}
       <Hero />
 
-      {/* 2. Men's and Women's Categories */}
+      {/* 2. Categories — now fetches from GET /api/categories */}
       <Categories />
 
-      {/* 3. Featured Products Section */}
-      <FeaturedProducts
-        products={products}
-        onAddToCart={onAddToCart}
-      />
+      {/* 3. Featured Products — now fetches from GET /api/products */}
+      <FeaturedProducts onAddToCart={onAddToCart} />
     </>
   );
 }

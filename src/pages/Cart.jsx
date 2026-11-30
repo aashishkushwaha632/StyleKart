@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart, SHIPPING_THRESHOLD } from '../context/CartContext';
 import './Cart.css';
 
@@ -20,6 +20,9 @@ import './Cart.css';
 function Cart() {
   const {
     cart,
+    isCartLoading,
+    cartError,
+    refreshCart,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -29,11 +32,45 @@ function Cart() {
     grandTotal
   } = useCart();
 
-  // State for checkout confirmation modal
-  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const navigate = useNavigate();
 
   // Remaining amount to unlock free delivery
   const amountForFreeShipping = Math.max(0, SHIPPING_THRESHOLD - subtotal);
+
+  // Loading state while syncing cart from backend
+  if (isCartLoading) {
+    return (
+      <div className="cart-page empty-cart-page">
+        <div className="container">
+          <div className="empty-cart-card">
+            <span className="empty-cart-icon">⏳</span>
+            <h1 className="empty-cart-title">Loading Your Cart...</h1>
+            <p className="empty-cart-desc">
+              Syncing your shopping cart with your account.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state if initial cart fetch failed and cart is empty
+  if (cartError && cart.length === 0) {
+    return (
+      <div className="cart-page empty-cart-page">
+        <div className="container">
+          <div className="empty-cart-card">
+            <span className="empty-cart-icon">⚠️</span>
+            <h1 className="empty-cart-title">Could Not Load Cart</h1>
+            <p className="empty-cart-desc">{cartError}</p>
+            <button type="button" className="btn btn-primary" onClick={refreshCart}>
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // If cart has no items, render empty-state UI
   if (cart.length === 0) {
@@ -243,7 +280,8 @@ function Cart() {
               <button
                 type="button"
                 className="checkout-btn"
-                onClick={() => setShowCheckoutModal(true)}
+                disabled={cart.length === 0}
+                onClick={() => navigate('/checkout')}
               >
                 Proceed to Checkout →
               </button>
@@ -266,62 +304,6 @@ function Cart() {
             </div>
           </aside>
         </div>
-
-        {/* Modal: Checkout Placeholder Dialog */}
-        {showCheckoutModal && (
-          <div className="checkout-modal-overlay" onClick={() => setShowCheckoutModal(false)}>
-            <div className="checkout-modal-card" onClick={(e) => e.stopPropagation()}>
-              <div className="modal-header">
-                <span className="modal-icon">🛍️</span>
-                <h3 className="modal-title">Ready for Checkout!</h3>
-                <button
-                  type="button"
-                  className="modal-close-btn"
-                  onClick={() => setShowCheckoutModal(false)}
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="modal-body">
-                <p>
-                  Thank you for shopping with <strong>StyleKart</strong>!
-                </p>
-                <div className="modal-order-details">
-                  <div className="detail-item">
-                    <span>Total Products:</span>
-                    <strong>{totalItems} items</strong>
-                  </div>
-                  <div className="detail-item">
-                    <span>Order Subtotal:</span>
-                    <strong>₹{subtotal.toFixed(2)}</strong>
-                  </div>
-                  <div className="detail-item">
-                    <span>Shipping:</span>
-                    <strong>{shipping === 0 ? 'FREE' : `₹${shipping.toFixed(2)}`}</strong>
-                  </div>
-                  <div className="detail-item total">
-                    <span>Grand Total:</span>
-                    <strong>₹{grandTotal.toFixed(2)}</strong>
-                  </div>
-                </div>
-                <p className="modal-note">
-                  ℹ️ Payment gateway and order placement will be integrated in a future stage. Your cart is securely saved in your browser.
-                </p>
-              </div>
-
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setShowCheckoutModal(false)}
-                >
-                  Got It
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

@@ -203,3 +203,34 @@
   background-color: #10b981;
   color: #ffffff;
 }
+
+/* Wishlist Heart Toggle Button */
+.wishlist-heart-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  z-index: 2;
+}
+
+.wishlist-heart-btn:hover {
+  transform: scale(1.1);
+  background-color: #ffffff;
+  border-color: var(--primary-color);
+}
+
+.wishlist-heart-btn.wishlisted {
+  background-color: #fff0f3;
+  border-color: var(--primary-color);
+}

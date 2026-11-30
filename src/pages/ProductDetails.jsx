@@ -1,44 +1,114 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { productsAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { useWishlist } from '../context/WishlistContext';
 import './ProductDetails.css';
 
 /**
  * ProductDetails Page (src/pages/ProductDetails.jsx)
- * -------------------------------------------------
- * Purpose: Dynamic Product Details page for a specific item.
- * Reads the product `id` from the URL via React Router's `useParams()`.
+ * ---------------------------------------------------
+ * NOW CONNECTED TO BACKEND API:
+ *   GET /api/products/:id  (id is a positive integer)
  *
- * Features:
- *  - Large showcase image.
- *  - Product name, category, price, and discount calculations.
- *  - Detailed fabric/style description.
- *  - Size selector and Color options (interactive UI state).
- *  - Functional 'Add to Cart' with chosen size/color.
- *  - 'Back to Products' navigation link.
- *  - Friendly 'Product Not Found' fallback for invalid IDs.
+ * Preserves all existing:
+ *  - Product showcase layout (image left, info right)
+ *  - Size selector, color selector
+ *  - Add to Cart button with feedback
+ *  - Breadcrumb, back link
+ *  - Perks section
  *
- * Props:
- *  - products: Array of product objects.
- *  - onAddToCart: Function to register cart addition.
+ * NEW:
+ *  - Fetches product data from backend on mount
+ *  - Loading state while fetching
+ *  - 404 / error state for invalid or missing products
  */
-function ProductDetails({ products, onAddToCart }) {
-  // Extract dynamic `id` from URL route (/products/:id)
+function ProductDetails({ onAddToCart }) {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { isInWishlist, toggleWishlist } = useWishlist();
 
-  // Find the matching product by ID
-  const product = products.find((item) => item.id === parseInt(id, 10));
+  // ─── API state ───────────────────────────────────────────────────────────
+  const [product,   setProduct]   = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError,  setApiError]  = useState('');
 
-  // Local state for UI selections (size, color, and button feedback)
-  const [selectedSize, setSelectedSize] = useState(
-    product && product.sizes && product.sizes.length > 0 ? product.sizes[0] : ''
-  );
-  const [selectedColor, setSelectedColor] = useState(
-    product && product.colors && product.colors.length > 0 ? product.colors[0] : ''
-  );
-  const [isAdded, setIsAdded] = useState(false);
+  // ─── UI state ────────────────────────────────────────────────────────────
+  const [selectedSize,  setSelectedSize]  = useState('');
+  const [selectedColor, setSelectedColor] = useState('');
+  const [isAdded,       setIsAdded]       = useState(false);
 
-  // If ID does not match any existing product, render "Product Not Found"
-  if (!product) {
+  // ─── Fetch product ────────────────────────────────────────────────────────
+  useEffect(() => {
+    const fetchProduct = async () => {
+      setIsLoading(true);
+      setApiError('');
+      setProduct(null);
+
+      try {
+        const response = await productsAPI.getById(id);
+        // Backend sends: { success, message, data: { product object } }
+        const data = response.data?.data;
+        if (data) {
+          setProduct(data);
+          setSelectedSize(data.sizes?.[0]  || '');
+          setSelectedColor(data.colors?.[0] || '');
+        } else {
+          setApiError('Product data not available.');
+        }
+      } catch (err) {
+        if (err.response?.status === 404) {
+          setApiError('not_found');
+        } else if (err.response?.status === 400) {
+          setApiError('not_found');
+        } else if (err.message === 'Network Error') {
+          setApiError('Cannot connect to server. Make sure the backend is running.');
+        } else {
+          setApiError(err.response?.data?.message || 'Failed to load product.');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  // ─── Add to Cart ─────────────────────────────────────────────────────────
+  const handleAddToCart = () => {
+    if (onAddToCart && product) {
+      onAddToCart({ ...product, selectedSize, selectedColor });
+    }
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 2000);
+  };
+
+  // ─── Loading State ────────────────────────────────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="product-details-page">
+        <div className="container">
+          <div style={{
+            display: 'flex',
+            gap: '2rem',
+            marginTop: '2rem',
+            animation: 'pulse 1.5s ease-in-out infinite',
+          }}>
+            <div style={{ width: '50%', height: '480px', background: '#f3f4f6', borderRadius: 'var(--radius)' }} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {[80, 50, 30, 100, 60, 40].map((w, i) => (
+                <div key={i} style={{ width: `${w}%`, height: '20px', background: '#f3f4f6', borderRadius: '6px' }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Not Found / Error ────────────────────────────────────────────────────
+  if (apiError === 'not_found' || (!product && !isLoading)) {
     return (
       <div className="product-not-found-page">
         <div className="container">
@@ -58,30 +128,30 @@ function ProductDetails({ products, onAddToCart }) {
     );
   }
 
-  // Calculate discount percentage
-  const discountPercent = Math.round(
-    ((product.originalPrice - product.price) / product.originalPrice) * 100
-  );
+  if (apiError) {
+    return (
+      <div className="product-not-found-page">
+        <div className="container">
+          <div className="not-found-card">
+            <span className="not-found-icon">⚠️</span>
+            <h1 className="not-found-title">Could Not Load Product</h1>
+            <p className="not-found-message">{apiError}</p>
+            <Link to="/products" className="btn btn-primary">← Back to All Products</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  // Handle Add to Cart button click with chosen variant options
-  const handleAddToCart = () => {
-    if (onAddToCart) {
-      onAddToCart({
-        ...product,
-        selectedSize,
-        selectedColor
-      });
-    }
-    setIsAdded(true);
-    setTimeout(() => {
-      setIsAdded(false);
-    }, 2000);
-  };
+  // ─── Render Product ───────────────────────────────────────────────────────
+  const discountPercent = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
 
   return (
     <div className="product-details-page">
       <div className="container">
-        {/* Breadcrumb / Back Link */}
+        {/* Breadcrumb */}
         <nav className="details-breadcrumb" aria-label="Breadcrumb">
           <Link to="/" className="breadcrumb-link">Home</Link>
           <span className="breadcrumb-separator">/</span>
@@ -90,14 +160,14 @@ function ProductDetails({ products, onAddToCart }) {
           <span className="breadcrumb-current">{product.name}</span>
         </nav>
 
-        {/* Back to Products Shortcut */}
+        {/* Back link */}
         <Link to="/products" className="back-to-products-btn">
           ← Back to Products
         </Link>
 
-        {/* Main Product Showcase Grid */}
+        {/* Main Grid */}
         <div className="details-grid">
-          {/* Left Column: Large Product Image */}
+          {/* Left: Image */}
           <div className="details-image-wrapper">
             <div className="details-image-card">
               <img
@@ -108,16 +178,18 @@ function ProductDetails({ products, onAddToCart }) {
               {product.tag && (
                 <span className="details-tag-badge">{product.tag}</span>
               )}
-              <span className="details-discount-badge">-{discountPercent}% OFF</span>
+              {discountPercent > 0 && (
+                <span className="details-discount-badge">-{discountPercent}% OFF</span>
+              )}
             </div>
           </div>
 
-          {/* Right Column: Detailed Product Information */}
+          {/* Right: Info */}
           <div className="details-info-wrapper">
             <span className="details-category">{product.category}</span>
             <h1 className="details-title">{product.name}</h1>
 
-            {/* Ratings & Reviews */}
+            {/* Rating */}
             <div className="details-rating-row">
               <span className="details-stars">★ {product.rating}</span>
               <span className="details-reviews">
@@ -125,26 +197,30 @@ function ProductDetails({ products, onAddToCart }) {
               </span>
             </div>
 
-            {/* Pricing Section */}
+            {/* Price */}
             <div className="details-price-row">
               <span className="details-current-price">
-                ${product.price.toFixed(2)}
+                ${product.price?.toFixed(2)}
               </span>
-              <span className="details-original-price">
-                ${product.originalPrice.toFixed(2)}
-              </span>
-              <span className="details-save-label">
-                Save ${(product.originalPrice - product.price).toFixed(2)}
-              </span>
+              {product.originalPrice && (
+                <span className="details-original-price">
+                  ${product.originalPrice.toFixed(2)}
+                </span>
+              )}
+              {product.originalPrice && (
+                <span className="details-save-label">
+                  Save ${(product.originalPrice - product.price).toFixed(2)}
+                </span>
+              )}
             </div>
 
-            {/* Product Description */}
+            {/* Description */}
             <div className="details-section">
               <h3 className="details-section-title">Description</h3>
               <p className="details-description">{product.description}</p>
             </div>
 
-            {/* Size Selector */}
+            {/* Sizes */}
             {product.sizes && product.sizes.length > 0 && (
               <div className="details-section">
                 <div className="details-label-row">
@@ -166,7 +242,7 @@ function ProductDetails({ products, onAddToCart }) {
               </div>
             )}
 
-            {/* Available Colors */}
+            {/* Colors */}
             {product.colors && product.colors.length > 0 && (
               <div className="details-section">
                 <div className="details-label-row">
@@ -188,7 +264,7 @@ function ProductDetails({ products, onAddToCart }) {
               </div>
             )}
 
-            {/* Action Buttons: Add to Cart */}
+            {/* Add to Cart + Wishlist */}
             <div className="details-actions">
               <button
                 type="button"
@@ -197,9 +273,23 @@ function ProductDetails({ products, onAddToCart }) {
               >
                 {isAdded ? '✓ Added to Cart!' : '+ Add to Cart'}
               </button>
+              <button
+                type="button"
+                className={`detail-wishlist-btn ${isAuthenticated && isInWishlist(product.id) ? 'wishlisted' : ''}`}
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    navigate('/login');
+                    return;
+                  }
+                  toggleWishlist(product.id);
+                }}
+                aria-label={isAuthenticated && isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
+              >
+                {isAuthenticated && isInWishlist(product.id) ? '❤️ Wishlisted' : '🤍 Add to Wishlist'}
+              </button>
             </div>
 
-            {/* Value Highlights */}
+            {/* Perks */}
             <div className="details-perks">
               <div className="perk-item">
                 <span className="perk-icon">🚚</span>

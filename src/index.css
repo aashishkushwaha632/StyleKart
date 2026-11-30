@@ -106,3 +106,14 @@ img {
   max-width: 100%;
   display: block;
 }
+
+/* Loading skeleton pulse animation (used by API loading states) */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+/* Spinner animation (used by auth loader in App.jsx) */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
