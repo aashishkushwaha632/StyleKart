@@ -80,10 +80,16 @@ function Navbar({ cartCount }) {
             {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
           </Link>
 
-          {/* Auth: loading → nothing, authenticated → orders+user+logout, guest → Sign In */}
+          {/* Auth: loading → nothing, authenticated → admin(if admin)+orders+user+logout, guest → Sign In */}
           {!isLoading && (
             isAuthenticated ? (
               <>
+                {user?.role === 'admin' && (
+                  <Link to="/admin" className="action-btn" title="Admin Dashboard" aria-label="Admin Dashboard">
+                    <span className="action-icon">🛡️</span>
+                    <span className="action-label">Admin</span>
+                  </Link>
+                )}
                 <Link to="/orders" className="action-btn" title="My Orders" aria-label="My Orders">
                   <span className="action-icon">📦</span>
                   <span className="action-label">Orders</span>

@@ -27,11 +27,13 @@ app.use(
       // Allow requests with no origin (like mobile apps, curl, or Postman)
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
+      } else if (config.isProduction) {
+        callback(new Error('Not allowed by CORS'));
       } else {
         callback(null, true); // Permissive in development
       }
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
   })

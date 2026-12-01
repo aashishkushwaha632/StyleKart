@@ -96,3 +96,25 @@ export const orderAPI = {
   getOrderById: (id)     => api.get(`/orders/${id}`),
   cancelOrder:  (id)     => api.put(`/orders/cancel/${id}`),
 };
+
+// ─── Admin API helpers (protected: JWT + role=admin) ──────────────────────────
+export const adminAPI = {
+  getDashboardStats:   ()               => api.get('/admin/dashboard/stats'),
+  getRecentOrders:     (limit = 5)      => api.get('/admin/dashboard/recent-orders', { params: { limit } }),
+  getSalesTrend:       (days = 7)       => api.get('/admin/dashboard/sales', { params: { days } }),
+  getOrders:           (params)         => api.get('/admin/orders', { params }),
+  getOrderById:        (id)             => api.get(`/admin/orders/${id}`),
+  updateOrderStatus:   (id, status)     => api.patch(`/admin/orders/${id}/status`, { status }),
+  getProducts:         (params)         => api.get('/admin/products', { params }),
+  createProduct:       (data)           => api.post('/admin/products', data),
+  updateProduct:       (id, data)       => api.put(`/admin/products/${id}`, data),
+  deleteProduct:       (id)             => api.delete(`/admin/products/${id}`),
+  updateProductStatus:  (id, isActive)   => api.patch(`/admin/products/${id}/status`, { isActive }),
+  getCategories:        ()               => api.get('/admin/categories'),
+  createCategory:       (data)           => api.post('/admin/categories', data),
+  updateCategory:       (id, data)       => api.put(`/admin/categories/${id}`, data),
+  updateCategoryStatus: (id, isActive)   => api.patch(`/admin/categories/${id}/status`, { isActive }),
+  deleteCategory:       (id)             => api.delete(`/admin/categories/${id}`),
+  getCustomers:         (params)         => api.get('/admin/customers', { params }),
+  getCustomerById:      (id)             => api.get(`/admin/customers/${id}`),
+};

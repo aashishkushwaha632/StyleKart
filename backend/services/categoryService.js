@@ -1,47 +1,32 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-// Resolve directory name for ES modules
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const productsFilePath = path.join(__dirname, '../data/products.json');
-
-const loadProductsData = () => {
-  try {
-    const rawData = fs.readFileSync(productsFilePath, 'utf-8');
-    return JSON.parse(rawData);
-  } catch (error) {
-    console.error('Failed to read products data for categories:', error);
-    return [];
-  }
-};
+import Category from '../models/Category.js';
+import Product from '../models/Product.js';
 
 /**
  * Category Service
  * ----------------
- * Derives available product categories, item counts, and metadata.
+ * Queries MongoDB Category collection and computes active product counts
+ * from the MongoDB Product collection.
  */
 class CategoryService {
   async getAllCategories() {
-    const products = loadProductsData();
+    const [categories, productCounts] = await Promise.all([
+      Category.find({ isActive: true }).sort({ createdAt: 1, name: 1 }).select('-__v').lean(),
+      Product.aggregate([
+        { $match: { isActive: true } },
+        { $group: { _id: '$category', count: { $sum: 1 } } }
+      ])
+    ]);
 
-    // Compute unique categories and item counts
-    const categoryCountMap = {};
-    products.forEach((product) => {
-      const cat = product.category;
-      categoryCountMap[cat] = (categoryCountMap[cat] || 0) + 1;
-    });
+    const countMap = {};
+    for (const row of productCounts) {
+      countMap[row._id] = row.count;
+    }
 
-    // Format list of categories with friendly metadata
-    const categories = Object.keys(categoryCountMap).map((name) => ({
-      name,
-      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
-      productCount: categoryCountMap[name]
+    return categories.map((cat) => ({
+      name: cat.name,
+      slug: cat.slug,
+      productCount: countMap[cat.name] || 0
     }));
-
-    return categories;
   }
 }
 

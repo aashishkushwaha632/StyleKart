@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -15,6 +15,13 @@ import OrderDetails from './pages/OrderDetails';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
+import AdminLayout from './components/AdminLayout';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminProducts from './pages/admin/AdminProducts';
+import AdminCategories from './pages/admin/AdminCategories';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminCustomers from './pages/admin/AdminCustomers';
 import { useCart } from './context/CartContext';
 import { useAuth } from './context/AuthContext';
 import { useWishlist } from './context/WishlistContext';
@@ -43,7 +50,9 @@ function App() {
   const { totalItems, addToCart, notification } = useCart();
   const { isLoading: authLoading } = useAuth();
   const { wishlistToast } = useWishlist();
+  const location = useLocation();
   const activeToast = notification || wishlistToast;
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   // Show nothing while restoring auth session on first mount
   // (Prevents flash of unauthenticated state)
@@ -71,8 +80,8 @@ function App() {
     <div className="app">
       <ScrollToTop />
 
-      {/* Sticky Navbar */}
-      <Navbar cartCount={totalItems} />
+      {/* Sticky Navbar (storefront only) */}
+      {!isAdminRoute && <Navbar cartCount={totalItems} />}
 
       {/* Cart / Wishlist Toast Notification */}
       {activeToast && (
@@ -135,12 +144,28 @@ function App() {
           <Route path="/login"    element={<Login />} />
           <Route path="/register" element={<Register />} />
 
+          {/* Phase 4.1: Admin routes (protected by AdminRoute) */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminDashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="customers" element={<AdminCustomers />} />
+          </Route>
+
           {/* Catch-all: redirect unknown paths to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </div>
   );
 }

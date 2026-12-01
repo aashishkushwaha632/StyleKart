@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 import { config } from '../config/env.js';
 import { sendError } from '../utils/apiResponse.js';
 import { HTTP_STATUS } from '../utils/constants.js';
@@ -56,6 +57,52 @@ export const protect = (req, res, next) => {
       res,
       HTTP_STATUS.UNAUTHORIZED,
       'Invalid token. Please log in again.'
+    );
+  }
+};
+
+/**
+ * requireAdmin middleware
+ * -----------------------
+ * Must run AFTER `protect`.
+ * Verifies the user's current role directly from MongoDB rather than
+ * trusting only the JWT role claim.
+ */
+export const requireAdmin = async (req, res, next) => {
+  try {
+    if (!req.userId) {
+      return sendError(
+        res,
+        HTTP_STATUS.UNAUTHORIZED,
+        'Authentication required. Please log in.'
+      );
+    }
+
+    const user = await User.findById(req.userId).select('name email role');
+
+    if (!user) {
+      return sendError(
+        res,
+        HTTP_STATUS.UNAUTHORIZED,
+        'Authenticated user account no longer exists.'
+      );
+    }
+
+    if (user.role !== 'admin') {
+      return sendError(
+        res,
+        HTTP_STATUS.FORBIDDEN,
+        'Access denied. Admin privileges required.'
+      );
+    }
+
+    req.adminUser = user;
+    next();
+  } catch (err) {
+    return sendError(
+      res,
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      'Failed to verify admin authorization.'
     );
   }
 };
